@@ -1,0 +1,6 @@
+{
+  "name": "Martarapiin Nota Generator",
+  "description": "A web application to generate and print receipts/invoices for Martarapiin services.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

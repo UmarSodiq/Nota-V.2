@@ -1,0 +1,25 @@
+{
+  "entities": {
+    "Invoice": {
+      "title": "Invoice",
+      "description": "An invoice document",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string", "enum": ["martarapiin"] },
+        "invoiceNumber": { "type": "string" },
+        "customerName": { "type": "string" },
+        "date": { "type": "string" },
+        "items": { "type": "array" },
+        "createdAt": { "type": "number" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["tenantId", "invoiceNumber", "customerName", "date", "items", "createdAt", "createdBy"]
+    }
+  },
+  "firestore": {
+    "invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Stores invoices for Martarapiin shared by the users."
+    }
+  }
+}

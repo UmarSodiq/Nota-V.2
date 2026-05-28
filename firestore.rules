@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+  
+    // Global Safety Net
+    match /{document=**} { 
+      allow read, write: if false; 
+    }
+
+    // Helpers
+    function isSignedIn() { return request.auth != null; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    function isValidInvoice(data) {
+      return data.keys().hasAll(['tenantId', 'invoiceNumber', 'customerName', 'date', 'items', 'createdAt', 'createdBy']) &&
+             data.keys().size() == 7 &&
+             data.tenantId == 'martarapiin' &&
+             data.invoiceNumber is string && data.invoiceNumber.size() <= 100 &&
+             data.customerName is string && data.customerName.size() <= 100 &&
+             data.date is string && data.date.size() <= 50 &&
+             data.items is list && data.items.size() <= 50 &&
+             data.createdAt is timestamp &&
+             data.createdBy == request.auth.uid;
+    }
+
+    match /invoices/{invoiceId} {
+      allow get: if isSignedIn() && (resource == null || existing().tenantId == 'martarapiin');
+      allow list: if isSignedIn() && resource.data.tenantId == 'martarapiin';
+      allow create: if isSignedIn() && isValidId(invoiceId) && isValidInvoice(incoming()) && incoming().createdAt == request.time;
+      allow update: if isSignedIn() && isValidId(invoiceId) && isValidInvoice(incoming()) && incoming().createdAt == existing().createdAt && existing().tenantId == 'martarapiin';
+    }
+    
+    match /settings/{tenantId} {
+      allow read: if true;
+      allow write: if isSignedIn() && tenantId == 'martarapiin';
+    }
+  }
+}
